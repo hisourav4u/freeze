@@ -1,0 +1,26 @@
+name: "freeze"
+description: "Block deploys during change-freeze windows, holidays, weekends or active incidents."
+author: "Sourav Kundu"
+branding:
+  icon: "pause-circle"
+  color: "blue"
+inputs:
+  policy:
+    description: "Path to the freeze calendar file."
+    required: false
+    default: "freeze.yaml"
+  active-incident:
+    description: "Set to 'true' to freeze because an incident is in progress."
+    required: false
+    default: "false"
+runs:
+  using: "composite"
+  steps:
+    - shell: bash
+      run: |
+        set -euo pipefail
+        go install github.com/hisourav4u/freeze@v1 2>/dev/null || \
+          go install github.com/hisourav4u/freeze@latest
+        args=(-f "${{ inputs.policy }}")
+        [ "${{ inputs.active-incident }}" = "true" ] && args+=(-active-incident)
+        "$(go env GOPATH)/bin/freeze" "${args[@]}"

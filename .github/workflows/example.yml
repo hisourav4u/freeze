@@ -1,0 +1,17 @@
+name: deploy
+on: { workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.25" }
+      - name: change-freeze gate
+        uses: hisourav4u/freeze@v1
+        with:
+          policy: freeze.yaml
+          active-incident: ${{ vars.INCIDENT_ACTIVE }}
+      - name: deploy
+        run: ./deploy.sh   # only runs if the gate above passed
